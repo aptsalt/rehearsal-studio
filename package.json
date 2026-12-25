@@ -1,0 +1,40 @@
+{
+  "name": "rehearsal-studio",
+  "version": "0.2.0",
+  "description": "Stick-figure blocking and previs for AI video. Perform the moves, direct the camera, and hand agents and video models exact direction.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/aptsalt/rehearsal-studio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aptsalt/rehearsal-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aptsalt/rehearsal-studio/issues"
+  },
+  "bin": {
+    "rehearsal-studio": "scripts/serve.js",
+    "rehearsal-studio-mcp": "mcp/server.js"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "mcp": "node mcp/server.js",
+    "build": "node scripts/build.js && node scripts/pack-addon.js",
+    "test": "node --test",
+    "studio": "node scripts/serve.js --studio"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "previs",
+    "previsualization",
+    "blocking",
+    "storyboard",
+    "ai-video",
+    "mcp",
+    "openpose",
+    "controlnet",
+    "animatic"
+  ]
+}

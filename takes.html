@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takes · Rehearsal Studio</title>
+<link rel="icon" href="data:,">
+<style>
+/* The take wall: every option for one shot on one page. Same drafting-table look as the app (index.html). */
+:root{--paper:#e9edf1;--panel:#f9fafb;--ink:#15202b;--muted:#586878;--line:#c9d2db;--tape:#d9480f;--floor:#dfe5ea;--rec:#c92a2a;--ok:#2b8a3e;
+--display:"Avenir Next Condensed","Bahnschrift SemiCondensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,"Ubuntu Condensed","Liberation Sans Narrow",sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#10151b;--panel:#19212a;--ink:#e7edf3;--muted:#93a2b1;--line:#2e3945;--tape:#ff8a3d;--floor:#141b23;--rec:#ff8787;--ok:#69db7c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--body)}
+button,input,select{font:inherit;color:inherit}
+button,select,input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:44px}
+button,select{min-width:44px}
+button{cursor:pointer;font-weight:500}
+button:hover{border-color:var(--muted)}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--tape);outline-offset:2px}
+a{color:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;padding:14px 16px 10px}
+.brand{font:600 28px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.brand b{color:var(--tape);font-weight:600}
+.top label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);flex:0 1 420px;min-width:0}
+.top select{color:var(--ink);font-size:15px;width:100%}
+.back{font-size:14px;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.proof{margin-left:auto}
+/* Phone: the name and the way back on one line, then the shot with the proof link beside it. */
+@media (max-width:559px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding-top:8px}
+  .brand{font-size:20px}
+  .back{justify-self:end}
+  .top label{flex-direction:row;align-items:center;gap:8px;font-size:14px}
+  .proof .long{display:none}
+}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 16px 12px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.bar label{display:flex;gap:6px;align-items:center;font-size:14px;min-height:44px}
+@media (max-width:559px){.bar{gap:8px}.spacer{display:none}}
+.bar input[type=checkbox]{width:22px;height:22px;accent-color:var(--tape)}
+.bar select{padding:6px 8px;min-height:44px}
+.primary{background:var(--tape);border-color:var(--tape);color:#fff;font-weight:600}
+.primary:hover{border-color:var(--ink)}
+.spacer{flex:1 1 0}
+#progress{flex:1 1 100%;font-size:14px}
+#progress progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:var(--tape)}
+#msg{margin:0 16px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#msg.err{color:var(--rec)}
+#msg:empty{display:none}
+#msg span{flex:1 1 220px}
+#noBlender{margin:0 16px 12px}
+#inUse{margin:0 16px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#inUse span{flex:1 1 200px}
+.empty{margin:0 16px 16px;padding:22px 16px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}
+.empty p{margin:0 0 12px;font-size:15px}
+
+.wall{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.take{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.take.picked{border-color:var(--tape);box-shadow:0 0 0 1px var(--tape)}
+.take.kept{border-color:var(--ok)}
+.screen{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:var(--ar,16/9)}
+.screen video,.screen canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.screen canvas{background:var(--floor)}
+.tag{position:absolute;top:8px;left:8px;font:500 12px var(--mono);color:#fff;background:rgba(0,0,0,.62);border-radius:4px;padding:2px 7px}
+.tag.live{left:auto;right:8px;background:#c92a2a}
+.tag.wait{top:auto;bottom:8px}
+.head{display:flex;gap:8px;align-items:baseline}
+.head .id{font:600 20px/1 var(--display);letter-spacing:.04em;color:var(--tape);flex:none}
+.head .label{font-weight:600;font-size:16px;line-height:1.25;flex:1;min-width:0;overflow-wrap:anywhere}
+.head .score{font:500 12px var(--mono);color:var(--muted);flex:none;text-align:right}
+.head .score b{display:block;color:var(--tape);font-weight:500}
+.why{margin:0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.chips li{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);overflow-wrap:anywhere}
+.chips li b{font-weight:500;color:var(--ink)}
+.chips.cuts li{font-family:var(--mono);border-radius:4px}
+.chips.cuts li.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chips.cuts li.on b{color:var(--panel)}
+.cams{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.cams button{flex:none;width:112px;padding:4px;min-height:0;display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:left;font-size:12px;background:var(--panel);color:var(--ink)}
+.cams button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.cams video,.cams .ph{width:100%;aspect-ratio:var(--ar,16/9);border-radius:3px;background:#000;display:block;object-fit:cover;pointer-events:none}
+.cams .ph{background:var(--floor)}
+.cams .nm{display:flex;gap:5px;align-items:baseline;line-height:1.2;min-height:2.4em;overflow-wrap:anywhere}
+.cams .nm b{font:600 17px/1 var(--display);color:var(--tape);flex:none}
+.review{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.review input{flex:1 1 140px;min-width:0;font-size:14px}
+.review .keep[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.review .drop[aria-pressed=true]{background:var(--rec);border-color:var(--rec);color:#fff}
+.note{margin:0;font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px;overflow-wrap:anywhere}
+.note b{color:var(--ink);font-weight:500}
+.use{width:100%;min-height:48px;font-size:16px}
+.links{display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px;color:var(--muted)}
+.links a{display:inline-flex;align-items:center;min-height:44px}
+.shoot{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
+.shoot h4{margin:0;font:600 17px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--tape)}
+.shoot p{margin:0;font-size:13px;color:var(--muted)}
+.shoot .go{width:100%;min-height:48px;font-size:16px}
+.shoot .cam{border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.shoot .cam .st{font-size:13px;overflow-wrap:anywhere}
+.shoot .cam .st b{font:600 17px/1 var(--display);color:var(--tape);margin-right:6px}
+.shoot .st.bad{color:var(--rec)}
+.shoot .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.shoot figure{margin:0;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.shoot video{width:100%;aspect-ratio:var(--ar,16/9);background:#000;border-radius:6px;object-fit:contain}
+.shoot .first{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.shoot .first img{width:72px;border-radius:4px;display:block}
+.shoot .judge{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shoot .judge select{min-height:44px}
+.shoot .judge button{flex:1 1 90px}
+.shoot .acc[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.pickBox{display:none;align-items:center;gap:8px;font-size:14px;min-height:44px}
+body.comparing .pickBox{display:flex}
+.pickBox input{width:22px;height:22px;accent-color:var(--tape)}
+
+details.dropped{margin:0 16px 16px}
+details.dropped summary{cursor:pointer;font:600 15px/1 var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:10px 0}
+details.dropped .wall{padding:8px 0 0}
+details.dropped .take{opacity:.8}
+
+#compare{position:sticky;top:0;z-index:5;margin:0 0 12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+#compare .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* On a phone two pictures side by side are too small to judge, so one is large and a tap on the other swaps them. */
+@media (max-width:559px){
+  #compare .pair{grid-template-columns:minmax(0,1fr) 34%;align-items:start}
+  #compare figure.small figcaption{font-size:12px}
+  #compare figure.small button{display:none}
+  #compare figure.small .screen{cursor:pointer;outline:1px solid var(--line)}
+  #compare figure.small::after{content:"Tap to make this one large";font-size:12px;color:var(--muted)}
+}
+#compare figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+#compare figcaption{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+#compare figcaption b{font:600 16px/1 var(--display);color:var(--tape);margin-right:4px}
+#compare button{padding:6px 8px;font-size:14px}
+#compare .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+#cmpHint{margin:0;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rehearsal <b>Takes</b></div>
+  <a class="back" href="./">Back to the scene</a>
+  <label>Shot<select id="shot" aria-label="Shot"></select></label>
+  <a class="back proof" href="media/proof.html" aria-label="Proof: generations per shot">Proof<span class="long">: generations per shot</span></a>
+</header>
+
+<section id="compare" hidden aria-label="Compare two takes">
+  <p id="cmpHint">Tick two takes below to play them side by side.</p>
+  <div class="pair" id="cmpPair" hidden></div>
+  <div class="row" id="cmpRow" hidden><button type="button" id="cmpPlay">Pause</button><button type="button" id="cmpRestart">Restart both</button></div>
+</section>
+
+<section class="bar" aria-label="Takes controls">
+  <button type="button" class="primary" id="explore">Explore more takes</button>
+  <label>How many<select id="count"><option>4</option><option selected>6</option><option>8</option></select></label>
+  <label><input type="checkbox" id="blocking"> Also vary the blocking</label>
+  <span class="spacer"></span>
+  <button type="button" id="cmpToggle" aria-pressed="false">Compare two</button>
+  <div id="progress" hidden role="status"><span id="progText"></span><progress id="progBar" max="1" value="0"></progress></div>
+</section>
+<p id="msg" role="status"></p>
+<p id="noBlender" class="note" hidden>Blender 4 or later is needed to render takes. Install it, or start the server with REHEARSAL_BLENDER set to its path. Without it the takes are floor plans only.</p>
+<p id="inUse" hidden></p>
+
+<div class="empty" id="empty" hidden>
+  <p>Takes are different ways to film this shot, rendered in Blender so you can watch them side by side and pick one.</p>
+  <button type="button" class="primary" id="exploreFirst">Explore takes for this shot</button>
+</div>
+<main class="wall" id="wall"></main>
+<details class="dropped" id="droppedBox" hidden><summary id="droppedSum">Dropped takes</summary><div class="wall" id="dropped"></div></details>
+
+<script type="module" src="./src/app/takes-wall.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "plain": {
+    "label": "Plain",
+    "style": "a real photograph, natural colours, realistic materials",
+    "logo": null,
+    "voice": "narrator",
+    "music": null,
+    "captions": {"font": "DejaVu Sans", "size": 0.045, "colour": "&H00FFFFFF", "outline": "&H00000000"}
+  },
+  "cartoon": {
+    "label": "Flat cartoon (example)",
+    "frameGate": false,
+    "style": "a colourful low-poly 3D animation frame, clean flat-shaded shapes, cheerful saturated colours",
+    "logo": null,
+    "voice": null,
+    "music": null,
+    "captions": {"font": "DejaVu Sans", "size": 0.06, "colour": "&H0000E5FF", "outline": "&H00000000"}
+  }
+}

@@ -1,0 +1,20 @@
+schema_version = "1.0.0"
+
+id = "rehearsal_takes"
+version = "0.1.0"
+name = "Rehearsal Takes"
+tagline = "Explore, watch and pick previs takes from Rehearsal Studio"
+maintainer = "Rehearsal Studio"
+type = "add-on"
+
+tags = ["Animation", "Camera", "Pipeline"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:MIT"]
+
+[permissions]
+files = "Read scene.json and takes.json, save rendered takes"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", ".*"]

@@ -1,0 +1,390 @@
+{
+ "schema": "rehearsal-studio/0.2",
+ "title": "Kitchen, night",
+ "aspect": "16:9",
+ "example": false,
+ "shots": [
+  {
+   "id": "9lbv07",
+   "name": "Mira enters and stops by",
+   "duration": 4.5,
+   "script": "Mira enters and stops by the counter.",
+   "look": "",
+   "coverageOf": null,
+   "chars": [
+    {
+     "id": "0pw9ha",
+     "name": "Mira",
+     "color": "#e03131",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": -6.2,
+       "y": -1.8,
+       "pose": "stand",
+       "look": "travel"
+      },
+      {
+       "t": 3.15,
+       "x": -0.9,
+       "y": 0.4,
+       "pose": "stand",
+       "look": "dwdh4g"
+      }
+     ]
+    },
+    {
+     "id": "dwdh4g",
+     "name": "Jon",
+     "color": "#1c7ed6",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.9,
+       "y": 0.4,
+       "pose": "stand",
+       "look": "0pw9ha"
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "lines": [],
+   "takes": [],
+   "cam": {
+    "ease": true,
+    "roll": 0,
+    "shake": 0,
+    "keys": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 5.4,
+      "h": 1.5,
+      "lens": 24
+     }
+    ]
+   },
+   "aim": {
+    "mode": "point",
+    "charId": null,
+    "h": 1.1,
+    "lift": 0,
+    "keys": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "tredhi",
+   "name": "Mira: You are up late.",
+   "duration": 3,
+   "script": "",
+   "look": "",
+   "coverageOf": null,
+   "chars": [
+    {
+     "id": "0pw9ha",
+     "name": "Mira",
+     "color": "#e03131",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.9,
+       "y": 0.4,
+       "pose": "talk",
+       "look": "dwdh4g"
+      }
+     ]
+    },
+    {
+     "id": "dwdh4g",
+     "name": "Jon",
+     "color": "#1c7ed6",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.9,
+       "y": 0.4,
+       "pose": "stand",
+       "look": "0pw9ha"
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "lines": [
+    {
+     "t": 0.3,
+     "who": "Mira",
+     "text": "You are up late."
+    }
+   ],
+   "takes": [],
+   "cam": {
+    "ease": true,
+    "roll": 0,
+    "shake": 0,
+    "keys": [
+     {
+      "t": 0,
+      "x": 2,
+      "y": 0.95,
+      "h": 1.5,
+      "lens": 50
+     }
+    ]
+   },
+   "aim": {
+    "mode": "char",
+    "charId": "0pw9ha",
+    "h": 1.3,
+    "lift": 0.1,
+    "keys": [
+     {
+      "t": 0,
+      "x": -0.9,
+      "y": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "r5zmf7",
+   "name": "Jon: Could not sleep.",
+   "duration": 2.5,
+   "script": "",
+   "look": "",
+   "coverageOf": null,
+   "chars": [
+    {
+     "id": "0pw9ha",
+     "name": "Mira",
+     "color": "#e03131",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.9,
+       "y": 0.4,
+       "pose": "stand",
+       "look": "dwdh4g"
+      }
+     ]
+    },
+    {
+     "id": "dwdh4g",
+     "name": "Jon",
+     "color": "#1c7ed6",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.9,
+       "y": 0.4,
+       "pose": "talk",
+       "look": "0pw9ha"
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "lines": [
+    {
+     "t": 0.3,
+     "who": "Jon",
+     "text": "Could not sleep."
+    }
+   ],
+   "takes": [],
+   "cam": {
+    "ease": true,
+    "roll": 0,
+    "shake": 0,
+    "keys": [
+     {
+      "t": 0,
+      "x": -2,
+      "y": 0.95,
+      "h": 1.5,
+      "lens": 50
+     }
+    ]
+   },
+   "aim": {
+    "mode": "char",
+    "charId": "dwdh4g",
+    "h": 1.3,
+    "lift": 0.1,
+    "keys": [
+     {
+      "t": 0,
+      "x": 0.9,
+      "y": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "ntdrt2",
+   "name": "Jon sits.",
+   "duration": 3,
+   "script": "Jon sits.",
+   "look": "",
+   "coverageOf": null,
+   "chars": [
+    {
+     "id": "0pw9ha",
+     "name": "Mira",
+     "color": "#e03131",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.9,
+       "y": 0.4,
+       "pose": "stand",
+       "look": "dwdh4g"
+      }
+     ]
+    },
+    {
+     "id": "dwdh4g",
+     "name": "Jon",
+     "color": "#1c7ed6",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.9,
+       "y": 0.4,
+       "pose": "stand",
+       "look": "0pw9ha"
+      },
+      {
+       "t": 1.5,
+       "x": 0.9,
+       "y": 0.4,
+       "pose": "sit",
+       "look": "0pw9ha"
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "lines": [],
+   "takes": [],
+   "cam": {
+    "ease": true,
+    "roll": 0,
+    "shake": 0,
+    "keys": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 5.4,
+      "h": 1.5,
+      "lens": 24
+     }
+    ]
+   },
+   "aim": {
+    "mode": "point",
+    "charId": null,
+    "h": 1.1,
+    "lift": 0,
+    "keys": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "z5pug7",
+   "name": "Mira: Tea?",
+   "duration": 2,
+   "script": "",
+   "look": "",
+   "coverageOf": null,
+   "chars": [
+    {
+     "id": "0pw9ha",
+     "name": "Mira",
+     "color": "#e03131",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.9,
+       "y": 0.4,
+       "pose": "talk",
+       "look": "dwdh4g"
+      }
+     ]
+    },
+    {
+     "id": "dwdh4g",
+     "name": "Jon",
+     "color": "#1c7ed6",
+     "desc": "",
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.9,
+       "y": 0.4,
+       "pose": "sit",
+       "look": "0pw9ha"
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "lines": [
+    {
+     "t": 0.3,
+     "who": "Mira",
+     "text": "Tea?"
+    }
+   ],
+   "takes": [],
+   "cam": {
+    "ease": true,
+    "roll": 0,
+    "shake": 0,
+    "keys": [
+     {
+      "t": 0,
+      "x": 2,
+      "y": 0.95,
+      "h": 1.5,
+      "lens": 50
+     }
+    ]
+   },
+   "aim": {
+    "mode": "char",
+    "charId": "0pw9ha",
+    "h": 1.3,
+    "lift": 0.1,
+    "keys": [
+     {
+      "t": 0,
+      "x": -0.9,
+      "y": 0.4
+     }
+    ]
+   }
+  }
+ ]
+}

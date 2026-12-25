@@ -1,0 +1,13 @@
+node_modules/
+scene.json
+/media/
+*.lock
+*.tmp
+.DS_Store
+__pycache__/
+
+# private, never commit
+/C:/
+/.claude/
+/studio/presets.local.json
+/studio/local.env
