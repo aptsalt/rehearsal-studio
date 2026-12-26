@@ -330,6 +330,9 @@ def render_layout(take, meta, out_dir, camera_ids=None):
     r.film_transparent = False
 
     build.clear_cut_markers()                              # a marker would switch the camera mid-clip
+    painter_only = [ob for actor in info.get("actors") or [] for ob in actor["objects"] if ob.get("rehearsal_painter_only")]
+    for ob in painter_only:                                # not in the clips; back for the painter's frame
+        ob.hide_render = True
     out = {}
     secs = {}
     try:
@@ -358,6 +361,8 @@ def render_layout(take, meta, out_dir, camera_ids=None):
             col = ob.get("rehearsal_paint")
             if col:
                 ob.color = (col[0], col[1], col[2], 1.0)
+        for ob in painter_only:
+            ob.hide_render = False
         scene.frame_set(0)
         paint = {}
         for cid in ids:

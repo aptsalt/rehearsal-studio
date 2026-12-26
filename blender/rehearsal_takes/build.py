@@ -372,6 +372,8 @@ def _build_actor(actor, limbs, n_frames, layout=False, paint=False):
             wx, wy, wz = to_world(p)
             xs.append(wx); ys.append(wy); zs.append(wz)
         bake_channels(ob, {("location", 0): xs, ("location", 1): ys, ("location", 2): zs})
+        if layout and j == "nose" and "head" in have:
+            ob["rehearsal_painter_only"] = True            # the clip copies it as an object on the face; the still needs it for facing
         joint_ob[j] = ob
         made.append(ob)
 
