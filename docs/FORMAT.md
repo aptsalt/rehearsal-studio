@@ -65,6 +65,7 @@ Limits: 300 shots in a scene, and in a shot 12 actors, 40 props, 60 lines and 20
 
 - Actors move in **straight lines between keys** at constant speed. A normal walk is about 1.3 m/s; above 2.4 m/s the figure runs.
 - `pose` and `look` **hold from a key until the next key**.
+- A key that moves the body up or down (to or from `sit`, `crouch`, `kneel`, `lie`) is eased over 0.7 s from that key, so getting up does not happen in one frame. Gestures still change at once.
 - To make someone wait and then move, add a second key at the same position where the wait ends.
 - `pose` is one of `stand`, `sit`, `crouch`, `kneel`, `lie`, `talk`, `point`, `wave`, `armsup`, `carry`. Walking and running are automatic.
 - `look` is `"travel"` (face the direction of movement), `"cam"` (face the camera), or another actor's `id`.

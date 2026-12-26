@@ -309,3 +309,17 @@ test("tracks keep two actors with the same name apart", () => {
   const p = exampleProject(), sh = p.shots[0]; sh.chars.forEach(c => { c.name = "Guard"; });
   assert.deepEqual(Object.keys(tracks(p, sh, 1)[0].actors), ["Guard", "Guard 2"]);
 });
+
+test("getting up is eased: neither the figure nor a following camera jumps in one frame", async () => {
+  const {charAt, aimAt} = await import("../src/core/sampling.js");
+  const {joints} = await import("../src/core/figure.js");
+  const c = {id: "a", keys: [{t: 0, x: 0, y: 0, pose: "sit", look: "cam"}, {t: 1, x: 0, y: 0, pose: "stand", look: "travel"}, {t: 5, x: 3, y: 0, pose: "sit", look: "travel"}]};
+  const sh = {chars: [c], aim: {mode: "char", charId: "a", lift: 0, keys: []}, cam: {ease: true, keys: [{t: 0, x: 0, y: 4, h: 1.4, lens: 35}]}};
+  const head = t => joints(charAt(sh, c, t), t).head[1];
+  for (let f = 1; f <= 144; f++) {
+    const t = f / 24, was = (f - 1) / 24;
+    assert.ok(Math.abs(head(t) - head(was)) < 0.08, `head jumps at ${t.toFixed(2)} s`);
+    assert.ok(Math.abs(aimAt(sh, t).h - aimAt(sh, was).h) < 0.06, `camera aim jumps at ${t.toFixed(2)} s`);
+  }
+  assert.ok(head(0.5) < 1.2 && head(1.9) > 1.55, "sits before the key, stands after the change");
+});

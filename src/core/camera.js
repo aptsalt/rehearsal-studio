@@ -1,6 +1,6 @@
 // Lens and projection maths, plus helpers that place the camera for a named framing.
 import {LIMIT, LENSES, LOW_POSES, clamp, lerp, r2, rad} from "./util.js";
-import {camAt, aimAt, charPos, charAt, held, setKey, baseAimHeight} from "./sampling.js";
+import {camAt, aimAt, charPos, charAt, held, setKey, aimHeight} from "./sampling.js";
 import {joints, OPENPOSE_ORDER, OPENPOSE_NAMES} from "./figure.js";
 
 export const NEAR = 0.12;
@@ -247,7 +247,7 @@ export function frameSubject(sh, t, size, ar, charId) {
   let dx = cam.x - p.x, dy = cam.y - p.y, n = Math.hypot(dx, dy);
   if (n < 0.05) { dx = 0; dy = 1; n = 1; }
   return {
-    charId: c.id, name: c.name, lift: r2(centre - baseAimHeight(pose)),
+    charId: c.id, name: c.name, lift: r2(centre - aimHeight(c.keys, t)),
     cam: {x: r2(clamp(p.x + dx / n * dist, -LIMIT.x, LIMIT.x)), y: r2(clamp(p.y + dy / n * dist, -LIMIT.y, LIMIT.y)), h: r2(size === "wide" || size === "full" ? cam.h : centre), lens: Math.round(lens)}
   };
 }
@@ -286,7 +286,7 @@ export function otsFramed(sh, t, ar, speakerId, listenerId, sidePoint, times) {
   dx /= n; dy /= n;
   let px = -dy, py = dx; const side = sidePoint || {x: ps.x, y: ps.y + 10};
   if (px * (side.x - ps.x) + py * (side.y - ps.y) < 0) { px = -px; py = -py; }
-  const lift = r2(topS - 0.22 - baseAimHeight(held(spk.keys, t).pose)), ts = times && times.length ? times : [t];
+  const lift = r2(topS - 0.22 - aimHeight(spk.keys, t)), ts = times && times.length ? times : [t];
   // Far enough back that the head is a shoulder at the edge, not a ball in the middle: about a fifth of the width.
   for (const lens of [50, 35]) for (const back of [1.9, 2.4, 1.5, 1.2]) for (const off of [0.55, 0.75, 0.4, 0.95]) for (const up of [0.12, 0, 0.28, -0.12]) {
     const x = r2(clamp(pl.x + dx * back + px * off, -LIMIT.x, LIMIT.x)), y = r2(clamp(pl.y + dy * back + py * off, -LIMIT.y, LIMIT.y)), h = r2(clamp(topL + up, 0.3, 2.2));

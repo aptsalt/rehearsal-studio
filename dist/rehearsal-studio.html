@@ -431,11 +431,31 @@ function charPos(c, t) { const [a, b, u0] = seg(c.keys, t), u = shapeU(u0, b.e);
 
 function baseAimHeight(pose) { return pose === "lie" ? 0.2 : LOW_POSES.includes(pose) ? 1.0 : 1.4; }
 
+// Getting up or down takes time. A pose key that moves the body up or down starts a short eased change from the
+// pose before it, finished before the next pose key. Gestures (point, wave, talk) still change at once.
+const RISE_SECONDS = 0.7;
+function poseChange(keys, t) {
+  let i = 0; for (let k = 1; k < keys.length; k++) if (keys[k].t <= t + 1e-6) i = k;
+  const to = keys[i].pose || "stand";
+  while (i > 0 && (keys[i - 1].pose || "stand") === to) i--;             // the key where this pose began
+  if (i === 0) return null;
+  const from = keys[i - 1].pose || "stand", low = p => p === "lie" || LOW_POSES.includes(p);
+  if (!low(from) && !low(to)) return null;
+  const next = keys.slice(i + 1).find(k => (k.pose || "stand") !== to), dur = Math.min(RISE_SECONDS, next ? next.t - keys[i].t : RISE_SECONDS);
+  const u = (t - keys[i].t) / (dur || 1);
+  return u < 1 - 1e-6 ? {from, u: ease(clamp(u, 0, 1))} : null;
+}
+
+function aimHeight(keys, t) {
+  const h = baseAimHeight(held(keys, t).pose), c = poseChange(keys, t);
+  return c ? lerp(baseAimHeight(c.from), h, c.u) : h;
+}
+
 // What the camera looks at: a free point, or an actor it follows.
 function aimAt(sh, t) {
   if (sh.aim.mode === "char") {
     const c = sh.chars.find(c => c.id === sh.aim.charId);
-    if (c) { const p = charPos(c, t); return {x: p.x, y: p.y, h: Math.max(0.05, baseAimHeight(held(c.keys, t).pose) + (sh.aim.lift || 0))}; }
+    if (c) { const p = charPos(c, t); return {x: p.x, y: p.y, h: Math.max(0.05, aimHeight(c.keys, t) + (sh.aim.lift || 0))}; }
   }
   const [a, b, u0] = seg(sh.aim.keys, t), u = b.e ? shapeU(u0, b.e) : sh.cam.ease ? ease(u0) : u0;
   const ha = a.h ?? sh.aim.h, hb = b.h ?? sh.aim.h;                    // aim keys may carry their own height (tilts)
@@ -459,7 +479,8 @@ function charAt(sh, c, t) {
   else if (other) { const q = charPos(other, t); face = Math.hypot(q.x - p.x, q.y - p.y) > 0.05 ? Math.atan2(q.y - p.y, q.x - p.x) : toCam; }
   else face = dir !== null ? dir : lastDir !== null ? lastDir : nextDir !== null ? nextDir : toCam;
   if (moving && hk.look === "travel") face = dir;
-  return {x: p.x, y: p.y, face, pose: hk.pose || "stand", moving, speed, dist};
+  const change = poseChange(ks, t);
+  return {x: p.x, y: p.y, face, pose: hk.pose || "stand", moving, speed, dist, ...(change ? {change} : {})};
 }
 
 // Write a key at time t (snapped to 1/20 s). Returns true when a new key was created.
@@ -536,7 +557,7 @@ function cutFrom(sh, sel, t) {
 
 function clearMoves(keys) { keys.splice(1); }
 
-return {seg, held, camAt, charPos, baseAimHeight, aimAt, charAt, setKey, keyNear, keysOf, sampler, simplify, dedupeKeys, retime, smoothKeys, cutFrom, clearMoves};
+return {seg, held, camAt, charPos, baseAimHeight, RISE_SECONDS, poseChange, aimHeight, aimAt, charAt, setKey, keyNear, keysOf, sampler, simplify, dedupeKeys, retime, smoothKeys, cutFrom, clearMoves};
 })();
 
 // ---- src/core/figure.js ----
@@ -545,6 +566,14 @@ __m.figure = (() => {
 // Points are [x, height, y] in metres. "R" joints are the figure's own right side.
 
 function joints(st, time) {
+  if (!st.change) return poseJoints(st, time);
+  const {from, u} = st.change, still = from === "lie" || from === "sit" || from === "crouch" || from === "kneel";   // nobody walks while still down
+  const a = poseJoints({...st, pose: from, moving: still ? false : st.moving}, time), b = poseJoints(st, time), J = {};
+  for (const n in b) J[n] = a[n] ? b[n].map((v, i) => a[n][i] + (v - a[n][i]) * u) : b[n];
+  return J;
+}
+
+function poseJoints(st, time) {
   const fx = Math.cos(st.face), fz = Math.sin(st.face), rx = -fz, rz = fx;
   const pt = (f, r, u) => [st.x + f * fx + r * rx, u, st.y + f * fz + r * rz];
   const walk = st.moving, ph = st.dist * (2 * Math.PI / 1.45), run = st.speed > 2.4;
@@ -624,7 +653,7 @@ return {joints, STICK_LINES, OPENPOSE_ORDER, OPENPOSE_NAMES, OPENPOSE_LIMBS, OPE
 __m.camera = (() => {
 // Lens and projection maths, plus helpers that place the camera for a named framing.
 const {LIMIT, LENSES, LOW_POSES, clamp, lerp, r2, rad} = __m.util;
-const {camAt, aimAt, charPos, charAt, held, setKey, baseAimHeight} = __m.sampling;
+const {camAt, aimAt, charPos, charAt, held, setKey, aimHeight} = __m.sampling;
 const {joints, OPENPOSE_ORDER, OPENPOSE_NAMES} = __m.figure;
 
 const NEAR = 0.12;
@@ -871,7 +900,7 @@ function frameSubject(sh, t, size, ar, charId) {
   let dx = cam.x - p.x, dy = cam.y - p.y, n = Math.hypot(dx, dy);
   if (n < 0.05) { dx = 0; dy = 1; n = 1; }
   return {
-    charId: c.id, name: c.name, lift: r2(centre - baseAimHeight(pose)),
+    charId: c.id, name: c.name, lift: r2(centre - aimHeight(c.keys, t)),
     cam: {x: r2(clamp(p.x + dx / n * dist, -LIMIT.x, LIMIT.x)), y: r2(clamp(p.y + dy / n * dist, -LIMIT.y, LIMIT.y)), h: r2(size === "wide" || size === "full" ? cam.h : centre), lens: Math.round(lens)}
   };
 }
@@ -910,7 +939,7 @@ function otsFramed(sh, t, ar, speakerId, listenerId, sidePoint, times) {
   dx /= n; dy /= n;
   let px = -dy, py = dx; const side = sidePoint || {x: ps.x, y: ps.y + 10};
   if (px * (side.x - ps.x) + py * (side.y - ps.y) < 0) { px = -px; py = -py; }
-  const lift = r2(topS - 0.22 - baseAimHeight(held(spk.keys, t).pose)), ts = times && times.length ? times : [t];
+  const lift = r2(topS - 0.22 - aimHeight(spk.keys, t)), ts = times && times.length ? times : [t];
   // Far enough back that the head is a shoulder at the edge, not a ball in the middle: about a fifth of the width.
   for (const lens of [50, 35]) for (const back of [1.9, 2.4, 1.5, 1.2]) for (const off of [0.55, 0.75, 0.4, 0.95]) for (const up of [0.12, 0, 0.28, -0.12]) {
     const x = r2(clamp(pl.x + dx * back + px * off, -LIMIT.x, LIMIT.x)), y = r2(clamp(pl.y + dy * back + py * off, -LIMIT.y, LIMIT.y)), h = r2(clamp(topL + up, 0.3, 2.2));

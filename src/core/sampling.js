@@ -25,11 +25,31 @@ export function charPos(c, t) { const [a, b, u0] = seg(c.keys, t), u = shapeU(u0
 
 export function baseAimHeight(pose) { return pose === "lie" ? 0.2 : LOW_POSES.includes(pose) ? 1.0 : 1.4; }
 
+// Getting up or down takes time. A pose key that moves the body up or down starts a short eased change from the
+// pose before it, finished before the next pose key. Gestures (point, wave, talk) still change at once.
+export const RISE_SECONDS = 0.7;
+export function poseChange(keys, t) {
+  let i = 0; for (let k = 1; k < keys.length; k++) if (keys[k].t <= t + 1e-6) i = k;
+  const to = keys[i].pose || "stand";
+  while (i > 0 && (keys[i - 1].pose || "stand") === to) i--;             // the key where this pose began
+  if (i === 0) return null;
+  const from = keys[i - 1].pose || "stand", low = p => p === "lie" || LOW_POSES.includes(p);
+  if (!low(from) && !low(to)) return null;
+  const next = keys.slice(i + 1).find(k => (k.pose || "stand") !== to), dur = Math.min(RISE_SECONDS, next ? next.t - keys[i].t : RISE_SECONDS);
+  const u = (t - keys[i].t) / (dur || 1);
+  return u < 1 - 1e-6 ? {from, u: ease(clamp(u, 0, 1))} : null;
+}
+
+export function aimHeight(keys, t) {
+  const h = baseAimHeight(held(keys, t).pose), c = poseChange(keys, t);
+  return c ? lerp(baseAimHeight(c.from), h, c.u) : h;
+}
+
 // What the camera looks at: a free point, or an actor it follows.
 export function aimAt(sh, t) {
   if (sh.aim.mode === "char") {
     const c = sh.chars.find(c => c.id === sh.aim.charId);
-    if (c) { const p = charPos(c, t); return {x: p.x, y: p.y, h: Math.max(0.05, baseAimHeight(held(c.keys, t).pose) + (sh.aim.lift || 0))}; }
+    if (c) { const p = charPos(c, t); return {x: p.x, y: p.y, h: Math.max(0.05, aimHeight(c.keys, t) + (sh.aim.lift || 0))}; }
   }
   const [a, b, u0] = seg(sh.aim.keys, t), u = b.e ? shapeU(u0, b.e) : sh.cam.ease ? ease(u0) : u0;
   const ha = a.h ?? sh.aim.h, hb = b.h ?? sh.aim.h;                    // aim keys may carry their own height (tilts)
@@ -53,7 +73,8 @@ export function charAt(sh, c, t) {
   else if (other) { const q = charPos(other, t); face = Math.hypot(q.x - p.x, q.y - p.y) > 0.05 ? Math.atan2(q.y - p.y, q.x - p.x) : toCam; }
   else face = dir !== null ? dir : lastDir !== null ? lastDir : nextDir !== null ? nextDir : toCam;
   if (moving && hk.look === "travel") face = dir;
-  return {x: p.x, y: p.y, face, pose: hk.pose || "stand", moving, speed, dist};
+  const change = poseChange(ks, t);
+  return {x: p.x, y: p.y, face, pose: hk.pose || "stand", moving, speed, dist, ...(change ? {change} : {})};
 }
 
 // Write a key at time t (snapped to 1/20 s). Returns true when a new key was created.

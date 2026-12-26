@@ -2,6 +2,14 @@
 // Points are [x, height, y] in metres. "R" joints are the figure's own right side.
 
 export function joints(st, time) {
+  if (!st.change) return poseJoints(st, time);
+  const {from, u} = st.change, still = from === "lie" || from === "sit" || from === "crouch" || from === "kneel";   // nobody walks while still down
+  const a = poseJoints({...st, pose: from, moving: still ? false : st.moving}, time), b = poseJoints(st, time), J = {};
+  for (const n in b) J[n] = a[n] ? b[n].map((v, i) => a[n][i] + (v - a[n][i]) * u) : b[n];
+  return J;
+}
+
+function poseJoints(st, time) {
   const fx = Math.cos(st.face), fz = Math.sin(st.face), rx = -fz, rz = fx;
   const pt = (f, r, u) => [st.x + f * fx + r * rx, u, st.y + f * fz + r * rz];
   const walk = st.moving, ph = st.dist * (2 * Math.PI / 1.45), run = st.speed > 2.4;
