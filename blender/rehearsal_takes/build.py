@@ -12,6 +12,7 @@
 # (keyframes go through keyframe_insert first, so layered actions in 4.4+ get their slot the normal way).
 
 import math
+import re
 
 import bpy
 from mathutils import Quaternion, Vector
@@ -40,6 +41,7 @@ EYE_RADIUS, EYE_FORWARD, EYE_SIDE, EYE_UP = 0.026, 0.135, 0.047, 0.022
 DOOR_POST = 0.08                          # props named as openings are built as a frame of this thickness
 OPENINGS = ("door", "window", "arch", "gate")
 SEATS = ("chair", "stool", "bench", "sofa", "couch")   # these stand on the floor even when tucked under a table
+LAMP = re.compile(r"\blamps?\b", re.I)
 LEAVES = ("door", "gate")                 # in a layout these are one solid leaf, so the painter draws one door
 EXTRA_LIMBS = [("neck", "head")]          # drawn when both joints are baked, so the head sits on a neck
 
@@ -509,6 +511,26 @@ def _stands_on(p, props):
     return base
 
 
+def _build_lamp(name, cx, cy, base, height, width, paint):
+    """A lamp in clay: a flat foot, a thin stem and an open cone shade, standing at `base` and `height` tall."""
+    radius = width * 0.9
+    shade = min(height * 0.35, radius * 1.5)
+    foot = 0.025
+    parts = [("foot", base, foot, width * 0.5, _cone_mesh(1.0, 0.45)),
+             ("stem", base + foot, height - foot - shade * 0.5, 0.012, _cone_mesh(1.0, 1.0)),
+             ("shade", base + height - shade, shade, radius, _cone_mesh(1.0, 0.4))]
+    made = []
+    for tag, z, length, r, mesh in parts:
+        ob = _add("%s_%s" % (name, tag), mesh, CLAY_PROP)
+        ob.location = (cx, cy, z)
+        ob.rotation_euler = (math.pi / 2, 0, 0)            # the cone runs along +Y: stand it up
+        ob.scale = (r, length, r)
+        if paint:
+            ob["rehearsal_paint"] = list(parse_color(paint))
+        made.append(ob)
+    return made
+
+
 def _build_props(baked, layout=False):
     """Returns the objects made; in layout mode each also carries its marker colour in ob["rehearsal_paint"]."""
     made = []
@@ -523,6 +545,9 @@ def _build_props(baked, layout=False):
             frame = False                                  # a frame was painted as a frame plus a second, panel door: one leaf instead
         t = DOOR_POST
         base = 0.0 if frame else _stands_on(p, baked.get("props") or [])
+        if layout and LAMP.search(label):                  # a box here was painted as a box: draw a lamp
+            made += _build_lamp("Prop_%02d_%s" % (i + 1, label), cx, cy, base, max(h - base, 0.1), max(w, d), p.get("paint"))
+            continue
         pieces = [("L", -(w - t) / 2, h / 2, (t, d, h)), ("R", (w - t) / 2, h / 2, (t, d, h)), ("top", 0.0, h - t / 2, (w, d, t))] \
             if frame else [("", 0.0, (h + base) / 2, (w, d, h - base))]
         for tag, lx, z, scale in pieces:

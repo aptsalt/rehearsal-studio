@@ -523,3 +523,10 @@ print(json.dumps([out, worker.concat_line("/a/Bob's film/s.mp4"), worker.filter_
   const r = spawnSync("python3", ["-c", py], {env: {...process.env, STUDIO_ENV_FILE: "/nonexistent"}, encoding: "utf8"});
   if (!r.error) assert.deepEqual(JSON.parse(r.stdout || JSON.stringify(r.stderr)), [[null, null, true, false], "file '/a/Bob'\\''s film/s.mp4'\n", "'/a/Bob\\'\\''s film/c.ass'"]);
 });
+
+test("a chair the scene does not place is not asked for a second time", () => {
+  const P = exampleProject();
+  const sh = {...P.shots[0], look: "A small office. One wooden chair, no other furniture. One plain door.", props: []};
+  const preset = {style: "a photograph"}, ar = 16 / 9;
+  for (const text of [stillPrompt(P, sh, preset, false, ar), videoPrompt(P, sh, 0, preset, ar)]) assert.ok(!text.includes("One wooden chair") && text.includes("One plain door."), text);
+});

@@ -92,6 +92,9 @@ const things = text => text.toLowerCase().replace(/\b(desk|table)[ -]lamp/g, "la
 function lookWithout(sh, shown) {
   const word = p => things(p.label.trim()).split(/\s+/).pop().replace(/[^a-z0-9]/g, "");
   const gone = sh.props.filter(p => !shown.includes(p)).map(word).filter(w => w && !shown.some(p => word(p) === w));
+  // A chair the scene does not place as an object is only the one somebody sits on, which the prompt states itself:
+  // a look sentence naming one again gets a second chair painted.
+  if (!sh.props.some(p => SEAT.test(p.label))) gone.push("chair", "stool", "sofa", "couch", "bench");
   return sh.look.trim().split(/(?<=[.!?])\s+/).filter(q => !gone.some(w => new RegExp("\\b" + w + "s?\\b").test(things(q)))).join(" ");
 }
 
